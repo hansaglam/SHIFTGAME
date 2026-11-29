@@ -205,6 +205,74 @@ namespace Shift.Game.Tests
         }
 
         [Test]
+        public void Level57MustRewardGateFirstAndASharedConvoyInsteadOfLevel45Copy()
+        {
+            var level = Chapter3DraftAudit.Get(57);
+            Assert.That(level, Is.Not.Null);
+            Assert.That(level.KnownSolutionLength, Is.EqualTo(7));
+            Assert.That(level.MoveLimit, Is.EqualTo(9));
+            Assert.That(Chapter3AlternateSolutions.Get(57).Length,
+                Is.EqualTo(8));
+            Assert.That(level.ValidatePlayable(out string error), Is.True, error);
+            Assert.That(LevelValidation.VerifySolution(level,
+                out error, out _), Is.True, error);
+            var proof = CampaignCertification.Prove(level, 57);
+            Assert.That(proof.complete, Is.True, proof.error);
+            Assert.That(proof.minimum, Is.EqualTo(7));
+            Assert.That(Post40NoveltyAudit.Compare(45, 57,
+                Chapter3DraftAudit.Get(45), level), Is.Null,
+                "The new puzzle must not share Level45's opening lane.");
+
+            var board = new BoardManager();
+            board.Load(level);
+            int step = 0, deliveredTargets = 0, multiPieceTaps = 0;
+            int otherDeliveries = 0;
+            bool openedOnFirstTap = false;
+            bool thirdTapConvoy = false;
+            foreach (var tap in level.KnownSolution)
+            {
+                step++;
+                Assert.That(board.RequestMove(tap), Is.True);
+                Assert.That(board.LastReactionWasCancelled, Is.False);
+                var moved = new System.Collections.Generic.HashSet<int>();
+                foreach (var action in board.Actions)
+                {
+                    if (action.Type == BoardActionType.Move)
+                        moved.Add(action.PieceId);
+                    if (step == 1 && action.Type == BoardActionType.GateOpened)
+                        openedOnFirstTap = true;
+                    if (action.Type == BoardActionType.Deliver)
+                    {
+                        if (level.IsTargetColor(board.Pieces[action.PieceId].Color))
+                            deliveredTargets++;
+                        else otherDeliveries++;
+                    }
+                }
+                if (step == 3) thirdTapConvoy = moved.Count == 4;
+                if (moved.Count >= 2) multiPieceTaps++;
+                board.CompleteResolution();
+            }
+            Assert.That(board.State, Is.EqualTo(GameState.Won));
+            Assert.That(openedOnFirstTap, Is.True);
+            Assert.That(thirdTapConvoy, Is.True,
+                "The red piece should set off a four-piece chain after preparation.");
+            Assert.That(deliveredTargets, Is.EqualTo(3));
+            Assert.That(otherDeliveries, Is.EqualTo(1));
+            Assert.That(multiPieceTaps, Is.GreaterThanOrEqualTo(4));
+
+            var alternative = new BoardManager();
+            alternative.Load(level);
+            foreach (var tap in Chapter3AlternateSolutions.Get(57))
+            {
+                Assert.That(alternative.RequestMove(tap), Is.True);
+                Assert.That(alternative.LastReactionWasCancelled, Is.False);
+                Assert.That(alternative.Actions.Count, Is.GreaterThan(0));
+                alternative.CompleteResolution();
+            }
+            Assert.That(alternative.State, Is.EqualTo(GameState.Won));
+        }
+
+        [Test]
         public void LevelNinetyCopyAndWorldMilestoneMatchTheSingleGate()
         {
             var level = Chapter5Drafts.Get(90);
