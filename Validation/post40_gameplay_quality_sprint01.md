@@ -20,6 +20,8 @@ This sprint **does not touch** released Levels 1–40, the live scene, MORA, And
    - Runs over every unordered pair in 41–100: **60 choose 2 = 1,770** comparisons.
    - Compares exact board placements (piece type, color, facing, position, channel, initial gate state), shortest-tap LCS and common opening; also compares BoardManager action motifs per tap (color, solo/chain, signal, gate, delivery).
    - Distinguishes **HIGH** layout-copy concerns from **REVIEW** coordinate/decision similarities. Different paths are not proof of original decisions; similar-looking paths are not automatically bad.
+   - Runs a read-only BoardManager rhythm replay for **every level**: longest consecutive solo-tap run, multi-piece reactions in the final third, distinct Resonance steps, and the last tap's action/delivery counts.
+   - Flags **four or more** consecutive solo taps for editorial review, a finale with no final-third multi-piece reaction, and nine-plus-tap quiet endings. These are **risk signals**, not boredom measurements.
    - Reports missing assets/replay failures instead of falsely claiming certification.
    - `SHIFT → Quality → Export Post40 Novelty Audit 41-100` writes a local `Validation/post40_novelty_audit.json` report.
    - `SHIFT → Quality → Check Post40 Novelty Gate` emits an error if there are unresolved HIGH pairs or missing/replay errors. **Does not modify any LevelData**.
