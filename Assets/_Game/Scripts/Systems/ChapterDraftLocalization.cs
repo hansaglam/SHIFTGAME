@@ -83,7 +83,7 @@ namespace Shift.Game
             "İki yol, tek kritik sıra.",
             "Bilinçli bir zincirle vadiyi uyandır.",
             "Yalnızca ilk hamleyi değil, hazırladığın yolu öngör.",
-            "Bir yolu açmak diğerini değiştirebilir.",
+            "Bir eşiğin açılması diğerinin zamanlamasını değiştirir.",
             "İki renk aynı geçidi farklı sırayla kullanabilir.",
             "Aynı hedefe birden fazla sırayla ulaşabilirsin.",
             "Bir dönüş sıradaki taşı hazırlayabilir.",
