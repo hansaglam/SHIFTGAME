@@ -139,7 +139,7 @@ namespace Shift.Game
             "Set up the last move with your first decision.",
             "Link two distant consequences with one tap.",
             "Two gates guard the same route; choose when to open each one.",
-            "Find where the two distant signals meet."
+            "The order of distant effects makes the final convergence possible."
         };
 
         public static bool TryNumber(LevelData level, out int number)
