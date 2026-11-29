@@ -52,6 +52,83 @@ namespace Shift.Game.Tests
         }
 
         [Test]
+        public void Level52MustUseBothGatesAndAvoidLevel47sCopiedRoute()
+        {
+            var level = Chapter3DraftAudit.Get(52);
+            Assert.That(level, Is.Not.Null);
+            Assert.That(level.KnownSolutionLength, Is.EqualTo(8));
+            Assert.That(level.MoveLimit, Is.EqualTo(10));
+            Assert.That(Chapter3AlternateSolutions.Get(52).Length,
+                Is.EqualTo(9));
+            Assert.That(level.ValidatePlayable(out string error), Is.True, error);
+            Assert.That(LevelValidation.VerifySolution(level,
+                out error, out _), Is.True, error);
+            var proof = CampaignCertification.Prove(level, 52);
+            Assert.That(proof.complete, Is.True, proof.error);
+            Assert.That(proof.minimum, Is.EqualTo(8));
+            Assert.That(Post40NoveltyAudit.Compare(47, 52,
+                Chapter3DraftAudit.Get(47), level), Is.Null,
+                "Level52 must not reproduce Level47's route and board.");
+
+            var board = new BoardManager();
+            board.Load(level);
+            var gateOne = board.GetTerrain(new GridPosition(2, 2));
+            var gateTwo = board.GetTerrain(new GridPosition(4, 3));
+            Assert.That(gateOne.Type, Is.EqualTo(PieceType.Gate));
+            Assert.That(gateTwo.Type, Is.EqualTo(PieceType.Gate));
+            var openedSteps = new System.Collections.Generic.List<int>();
+            var closedSteps = new System.Collections.Generic.List<int>();
+            var redDeliveries = 0;
+            var blueDeliveries = 0;
+            int step = 0, multi = 0;
+            foreach (var tap in level.KnownSolution)
+            {
+                step++;
+                Assert.That(board.RequestMove(tap), Is.True);
+                Assert.That(board.LastReactionWasCancelled, Is.False);
+                var moved = new System.Collections.Generic.HashSet<int>();
+                foreach (var action in board.Actions)
+                {
+                    if (action.Type == BoardActionType.Move)
+                        moved.Add(action.PieceId);
+                    if (action.Type == BoardActionType.GateOpened)
+                        openedSteps.Add(step);
+                    if (action.Type == BoardActionType.GateClosed)
+                        closedSteps.Add(step);
+                    if (action.Type == BoardActionType.Deliver)
+                    {
+                        if (board.Pieces[action.PieceId].Color == PieceColor.Red)
+                            redDeliveries++;
+                        if (board.Pieces[action.PieceId].Color == PieceColor.Blue)
+                            blueDeliveries++;
+                    }
+                }
+                if (step == 5)
+                    Assert.That(blueDeliveries, Is.EqualTo(1),
+                        "Blue must clear gate two before it closes.");
+                if (moved.Count >= 2) multi++;
+                board.CompleteResolution();
+            }
+            Assert.That(board.State, Is.EqualTo(GameState.Won));
+            Assert.That(openedSteps, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(closedSteps, Is.EqualTo(new[] { 6 }));
+            Assert.That(redDeliveries, Is.EqualTo(2));
+            Assert.That(blueDeliveries, Is.EqualTo(1));
+            Assert.That(multi, Is.GreaterThanOrEqualTo(3));
+
+            var slower = new BoardManager();
+            slower.Load(level);
+            foreach (var tap in Chapter3AlternateSolutions.Get(52))
+            {
+                Assert.That(slower.RequestMove(tap), Is.True);
+                Assert.That(slower.LastReactionWasCancelled, Is.False);
+                Assert.That(slower.Actions.Count, Is.GreaterThan(0));
+                slower.CompleteResolution();
+            }
+            Assert.That(slower.State, Is.EqualTo(GameState.Won));
+        }
+
+        [Test]
         public void LevelNinetyCopyAndWorldMilestoneMatchTheSingleGate()
         {
             var level = Chapter5Drafts.Get(90);
