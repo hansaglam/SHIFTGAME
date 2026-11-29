@@ -87,7 +87,7 @@ namespace Shift.Game
             "İki renk aynı geçidi farklı sırayla kullanabilir.",
             "Aynı hedefe birden fazla sırayla ulaşabilirsin.",
             "Bir dönüş sıradaki taşı hazırlayabilir.",
-            "Bir zincir sonraki kararı hazırlar.",
+            "İlk aktarım birden fazla yolun akışını değiştirir.",
             "Göze çarpan kısayol en verimlisi olmayabilir.",
             "Kapıyı açmak yetmez; zamanlama önemli.",
             "Hedef olmayan taş da zinciri harekete geçirebilir.",
