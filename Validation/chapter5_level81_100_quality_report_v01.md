@@ -172,3 +172,17 @@ The 100-level finale regression now asserts exact remote pulse steps, gate openi
 - First 80 level assets, original production scene, published 40-level levels, `main`, saved-game schema, Mora and ads remain protected.
 - Current rubric for the upcoming Unity review: a pulse must move a real receiver, a gate must alter the winning decision graph, finales should have multi-stage causal payoffs, and no metric-only changes should sacrifice readability.
 
+---
+
+## 29 November 2026 — Post40 Gameplay Quality Sprint 01 supersession (draft)
+
+**This is a later branch-specific revision.** All earlier statements about Level 95 having a shortest 8/longer 9 route, Level 100 having shortest 9/longer 10, and the near-identical Level80/100 layout are **historical**. The current source-of-truth assets in `feature/post40-gameplay-quality-sprint01` supersede those observations:
+
+- **Level 95** (`Level95_Interlocked.asset`): New 8×8 layout, shortest 7, distinct longer winning route 8, budget 9; two productive Resonance channels, two gate channels, three target colors. Removes near-copy of Level 91. Candidate ends with blue/yellow joint delivery.
+- **Level 100** (`Level100_TheOpenHorizon.asset`): New 8×8 board unlike Level 80, shortest 8, distinct longer route 9, budget 10; five targets across red/blue/yellow, two productive signals, two gate dependencies and a triple-target final-tap delivery.
+- Both layouts, their exact saved paths and new editor longer routes were replayed and shortest-searched in an independent BoardManager-style model. **These results are not Unity `CampaignCertification`, do not prove player enjoyment, and are not release approval.**
+- New `Chapter5DraftTests` asserts each revised candidate's intended reaction order, independent gates and signal consequences. The new and existing Unity tests **have not been run** in this connector-only development session.
+- The updated asset YAML and `Validation/chapter5_level81_100_authoring_manifest_v01.txt` rows 95 and 100 are the current candidate data; `Validation/post40_gameplay_quality_sprint01.md` is the current acceptance plan.
+
+The chapter-wide 20/20 Unity certification, all motif gates, EN/TR visual verification, Android/iOS on-device readability and human playtests remain mandatory. Keep this branch and PR #6 in draft until the remaining repetition risks have been addressed.
+

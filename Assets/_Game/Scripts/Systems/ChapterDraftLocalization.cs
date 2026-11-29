@@ -57,7 +57,7 @@ namespace Shift.Game
             "Ödünç İtiş",
             "Ortak Geçit",
             "Dönüş Yolu",
-            "İki Anahtar",
+            "Kavşak",
             "Üç Akış",
             "Sessiz Aktarım",
             "Gizli Kesişim",
@@ -83,12 +83,12 @@ namespace Shift.Game
             "İki yol, tek kritik sıra.",
             "Bilinçli bir zincirle vadiyi uyandır.",
             "Yalnızca ilk hamleyi değil, hazırladığın yolu öngör.",
-            "Bir yolu açmak diğerini değiştirebilir.",
+            "Bir eşiğin açılması diğerinin zamanlamasını değiştirir.",
             "İki renk aynı geçidi farklı sırayla kullanabilir.",
             "Aynı hedefe birden fazla sırayla ulaşabilirsin.",
             "Bir dönüş sıradaki taşı hazırlayabilir.",
-            "Bir zincir sonraki kararı hazırlar.",
-            "Göze çarpan kısayol en verimlisi olmayabilir.",
+            "İlk aktarım birden fazla yolun akışını değiştirir.",
+            "En kısa görünen yol tüm zinciri durdurabilir.",
             "Kapıyı açmak yetmez; zamanlama önemli.",
             "Hedef olmayan taş da zinciri harekete geçirebilir.",
             "Doğru hamle iki ayrı tepkiyi hazırlayabilir."
@@ -129,17 +129,17 @@ namespace Shift.Game
             "The first push may only pay off for the last piece.",
             "Clear the route before you try to use the exit.",
             "A distant move can set up the piece beside it.",
-            "The two gates need a sequence, not a simultaneous trigger.",
+            "Which piece should move, and when, to open the single gate?",
             "Three colors share one connected current.",
             "The first signal opens one gate; the other key is on the side route.",
             "Open the gate before the second echo can move yellow forward.",
             "Prepare the next chain before the first one ends.",
-            "The second gate's key waits beyond the first.",
+            "Opening one route prepares another. Think ahead to the final reaction.",
             "The obvious shortcut may not be the right route.",
             "Set up the last move with your first decision.",
             "Link two distant consequences with one tap.",
             "Two gates guard the same route; choose when to open each one.",
-            "Find where the two distant signals meet."
+            "The order of distant effects makes the final convergence possible."
         };
 
         public static bool TryNumber(LevelData level, out int number)

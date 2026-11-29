@@ -108,8 +108,8 @@ MonoBehaviour:
     position: {x: 6, y: 3}
     channel: 0
     initialOpen: 0
-  displayTitle: 90 - Two Keys
-  hint: "İki kapı aynı anda değil, doğru sırada açılır."
+  displayTitle: 90 - The Junction
+  hint: "Tek kapıyı açmak için hangi taş ne zaman hareket etmeli?"
   knownSolution:
   - {x: 5, y: 4}
   - {x: 4, y: 7}

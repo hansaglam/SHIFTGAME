@@ -307,58 +307,88 @@ namespace Shift.Game.Tests
         }
 
         [Test]
-        public void Level95MustHaveTwoUsefulSignalsAndAnOptionalManualGateRoute()
+        public void Level95MustUseOrderedGatesAndARealTwoColorFinalHandoff()
         {
             var level = Chapter5Drafts.Get(95);
             Assert.That(level, Is.Not.Null);
-            Assert.That(level.KnownSolutionLength, Is.EqualTo(8));
+            Assert.That(level.KnownSolutionLength, Is.EqualTo(7));
+            Assert.That(level.MoveLimit, Is.EqualTo(9));
             Assert.That(Chapter5Drafts.AlternateWinningRoute(95).Length,
-                Is.EqualTo(9));
+                Is.EqualTo(8));
             Assert.That(LevelValidation.VerifySolution(level,
                 out string error, out _), Is.True, error);
-            Assert.That(Chapter5Drafts.CheckAlternate(
-                level, 95, out error), Is.True, error);
+            Assert.That(Chapter5Drafts.CheckAlternate(level, 95,
+                out error), Is.True, error);
             var proof = CampaignCertification.Prove(level, 95);
             Assert.That(proof.complete, Is.True, proof.error);
-            Assert.That(proof.minimum, Is.EqualTo(8));
+            Assert.That(proof.minimum, Is.EqualTo(7),
+                "New board's optimality must be proven inside Unity.");
+
+            Assert.That(Chapter5Drafts.ProductiveResonanceChannels(
+                level, level.KnownSolution).SetEquals(new[] { 1, 2 }), Is.True);
             Assert.That(Post40QualityAudit.CountProductiveResonanceMoves(
                 level, level.KnownSolution), Is.EqualTo(2));
+            Assert.That(Post40QualityAudit.AnalyzeRhythm(
+                level, level.KnownSolution).longestSinglePieceRun,
+                Is.LessThanOrEqualTo(3));
+            Assert.That(Post40NoveltyAudit.Compare(91, 95,
+                Chapter5Drafts.Get(91), level), Is.Null,
+                "Level95 must not revert to Level91's board or path.");
 
             var board = new BoardManager();
             board.Load(level);
-            int step = 0, gates = 0;
+            var gateOne = board.GetTerrain(new GridPosition(5, 4));
+            var gateTwo = board.GetTerrain(new GridPosition(2, 2));
+            Assert.That(gateOne, Is.Not.Null);
+            Assert.That(gateOne.Type, Is.EqualTo(PieceType.Gate));
+            Assert.That(gateOne.Channel, Is.EqualTo(1));
+            Assert.That(gateTwo, Is.Not.Null);
+            Assert.That(gateTwo.Type, Is.EqualTo(PieceType.Gate));
+            Assert.That(gateTwo.Channel, Is.EqualTo(2));
+            Assert.That(gateOne.GateOpen, Is.False);
+            Assert.That(gateTwo.GateOpen, Is.False);
+
+            int step = 0;
             var pulses = new List<int>();
-            var channels = new HashSet<int>();
+            var openedChannels = new HashSet<int>();
+            int penultimateRedDeliveries = 0;
+            int lastTapBlueAndYellowDeliveries = 0;
             foreach (var tap in level.KnownSolution)
             {
                 step++;
                 Assert.That(board.RequestMove(tap), Is.True);
                 Assert.That(board.LastReactionWasCancelled, Is.False);
+                var deliveredColors = new HashSet<PieceColor>();
                 foreach (var action in board.Actions)
                 {
-                    if (action.Type == BoardActionType.GateOpened) gates++;
                     if (action.Type == BoardActionType.ResonancePulse)
-                    {
                         pulses.Add(step);
-                        channels.Add(board.Pieces[action.PieceId].Channel);
-                    }
+                    if (action.Type == BoardActionType.GateOpened)
+                        openedChannels.Add(board.Pieces[action.PieceId].Channel);
+                    if (action.Type == BoardActionType.Deliver)
+                        deliveredColors.Add(board.Pieces[action.PieceId].Color);
                 }
+                if (step == 1) Assert.That(gateOne.GateOpen, Is.True,
+                    "Yellow preparation must open gate one.");
+                if (step == 3) Assert.That(gateTwo.GateOpen, Is.True,
+                    "Blue must open gate two before the red push.");
+                if (step == 4 && deliveredColors.Contains(PieceColor.Red))
+                    penultimateRedDeliveries++;
+                if (step == 7 &&
+                    deliveredColors.Contains(PieceColor.Blue) &&
+                    deliveredColors.Contains(PieceColor.Yellow))
+                    lastTapBlueAndYellowDeliveries++;
                 board.CompleteResolution();
             }
             Assert.That(board.State, Is.EqualTo(GameState.Won));
-            Assert.That(pulses, Is.EqualTo(new[] { 1, 5 }));
-            Assert.That(channels.SetEquals(new[] { 1, 2 }), Is.True);
-            Assert.That(gates, Is.GreaterThanOrEqualTo(2));
-            Assert.That(Post40QualityAudit.AnalyzeRhythm(
-                level, level.KnownSolution).longestSinglePieceRun,
-                Is.LessThanOrEqualTo(3));
-
-            // The longer route should deliberately press the first switch
-            // manually BEFORE red could activate it remotely.
-            var alternative = Chapter5Drafts.AlternateWinningRoute(95);
-            Assert.That(alternative[0], Is.EqualTo(new GridPosition(4, 3)));
-            Assert.That(level.KnownSolution[0],
-                Is.EqualTo(new GridPosition(6, 0)));
+            Assert.That(pulses, Is.EqualTo(new[] { 2, 7 }));
+            Assert.That(openedChannels.SetEquals(new[] { 1, 2 }), Is.True);
+            Assert.That(penultimateRedDeliveries, Is.EqualTo(1));
+            Assert.That(lastTapBlueAndYellowDeliveries, Is.EqualTo(1),
+                "Final blue signal should both deliver blue and move yellow to its exit.");
+            Assert.That(Chapter5Drafts.AlternateWinningRoute(95)[2],
+                Is.EqualTo(new GridPosition(6, 0)),
+                "The slower route may manually advance the distant yellow receiver.");
         }
 
         [Test]
@@ -428,14 +458,24 @@ namespace Shift.Game.Tests
         }
 
         [Test]
-        public void HundredMustConcludeWithThreeColorsTwoSignalsTwoGatesAndRealPushes()
+        public void HundredMustProduceTripleDeliveryAfterTwoMeaningfulRemoteDependencies()
         {
             var l = Chapter5Drafts.Get(100);
             Assert.That(l, Is.Not.Null);
-            Assert.That(l.KnownSolutionLength, Is.EqualTo(9));
+            Assert.That(l.KnownSolutionLength, Is.EqualTo(8));
+            Assert.That(l.MoveLimit, Is.EqualTo(10));
             Assert.That(Chapter5Drafts.AlternateWinningRoute(100).Length,
-                Is.EqualTo(10));
+                Is.EqualTo(9));
             Assert.That(l.ResolvedTargetColors.Count, Is.EqualTo(3));
+            Assert.That(LevelValidation.VerifySolution(l,
+                out string error, out _), Is.True, error);
+            Assert.That(Chapter5Drafts.CheckAlternate(
+                l, 100, out error), Is.True, error);
+            var proof = CampaignCertification.Prove(l, 100);
+            Assert.That(proof.complete, Is.True, proof.error);
+            Assert.That(proof.minimum, Is.EqualTo(8),
+                "The new finale's exact shortest path needs Unity proof.");
+
             var resonance = new HashSet<int>();
             var switches = new HashSet<int>();
             var gates = new HashSet<int>();
@@ -451,70 +491,80 @@ namespace Shift.Game.Tests
             Assert.That(switches.SetEquals(new[] { 1, 2 }), Is.True);
             Assert.That(gates.SetEquals(new[] { 1, 2 }), Is.True);
             Assert.That(targets, Is.EqualTo(5));
+            Assert.That(Chapter5Drafts.ProductiveResonanceChannels(
+                l, l.KnownSolution).SetEquals(new[] { 1, 2 }), Is.True);
             Assert.That(Post40QualityAudit.CountProductiveResonanceMoves(
-                l, l.KnownSolution), Is.GreaterThanOrEqualTo(2));
+                l, l.KnownSolution), Is.EqualTo(2));
+            Assert.That(Post40NoveltyAudit.Compare(80, 100,
+                Chapter4ResonanceExtendedDrafts.Get(80), l), Is.Null,
+                "Level100 must not reuse Level80's exact board or tap route.");
+
             var board = new BoardManager();
             board.Load(l);
-            int multipieceTaps = 0, opened = 0, delivered = 0, step = 0;
             var pulseSteps = new List<int>();
             var openedSteps = new List<int>();
-            var deliveredSteps = new List<int>();
-            var productiveChannels = Chapter5Drafts.ProductiveResonanceChannels(
-                l, l.KnownSolution);
-            bool lateBluePushedAndFollowed = false;
+            var targetDeliverySteps = new List<int>();
+            int helperDeliveries = 0, multiPieceTaps = 0, step = 0;
+            bool secondGateEnabledByPush = false;
+            bool finalBluePairDelivered = false;
+            bool finalYellowDelivered = false;
             foreach (var tap in l.KnownSolution)
             {
                 step++;
                 Assert.That(board.RequestMove(tap), Is.True);
                 Assert.That(board.LastReactionWasCancelled, Is.False);
                 var moved = new HashSet<int>();
-                bool bluePushed = false, blueFollowed = false;
+                var finalBlueIds = new HashSet<int>();
                 foreach (var action in board.Actions)
                 {
                     if (action.Type == BoardActionType.Move)
                     {
                         moved.Add(action.PieceId);
-                        if (step == 8 && action.PieceId == 14 &&
-                            action.From == new GridPosition(6, 3) &&
-                            action.To == new GridPosition(7, 3))
-                            bluePushed = true;
-                        if (step == 8 && action.PieceId == 1 &&
-                            action.From == new GridPosition(5, 3) &&
-                            action.To == new GridPosition(6, 3))
-                            blueFollowed = true;
+                        if (step == 5 && action.PieceId == 6 &&
+                            action.From == new GridPosition(4, 4) &&
+                            action.To == new GridPosition(4, 5))
+                            secondGateEnabledByPush = true;
                     }
                     if (action.Type == BoardActionType.ResonancePulse)
                         pulseSteps.Add(step);
                     if (action.Type == BoardActionType.GateOpened)
-                    {
-                        opened++;
                         openedSteps.Add(step);
-                    }
                     if (action.Type == BoardActionType.Deliver)
                     {
-                        delivered++;
-                        deliveredSteps.Add(step);
+                        var color = board.Pieces[action.PieceId].Color;
+                        if (l.IsTargetColor(color))
+                        {
+                            targetDeliverySteps.Add(step);
+                            if (step == 8 && color == PieceColor.Blue)
+                                finalBlueIds.Add(action.PieceId);
+                            if (step == 8 && color == PieceColor.Yellow)
+                                finalYellowDelivered = true;
+                        }
+                        else helperDeliveries++;
                     }
                 }
-                if (step == 8)
-                    lateBluePushedAndFollowed = bluePushed && blueFollowed;
-                if (moved.Count >= 2) multipieceTaps++;
+                if (step == 8) finalBluePairDelivered = finalBlueIds.Count == 2;
+                if (moved.Count >= 2) multiPieceTaps++;
                 board.CompleteResolution();
             }
             Assert.That(board.State, Is.EqualTo(GameState.Won));
-            Assert.That(multipieceTaps, Is.GreaterThanOrEqualTo(4));
-            Assert.That(opened, Is.GreaterThanOrEqualTo(2));
-            Assert.That(delivered, Is.EqualTo(5));
-            Assert.That(productiveChannels.SetEquals(new[] { 1, 2 }), Is.True,
-                "Both remote signals must move a real target.");
-            Assert.That(pulseSteps, Is.EqualTo(new[] { 1, 4 }));
-            Assert.That(openedSteps, Is.EqualTo(new[] { 1, 5 }));
-            Assert.That(lateBluePushedAndFollowed, Is.True,
-                "The final act must preserve the shared-exit blue handoff.");
-            Assert.That(deliveredSteps, Is.EqualTo(new[] { 3, 5, 6, 8, 9 }));
+            Assert.That(pulseSteps, Is.EqualTo(new[] { 2, 8 }));
+            Assert.That(openedSteps, Is.EqualTo(new[] { 2, 5 }));
+            Assert.That(secondGateEnabledByPush, Is.True);
+            Assert.That(multiPieceTaps, Is.GreaterThanOrEqualTo(3));
+            Assert.That(helperDeliveries, Is.EqualTo(1));
+            Assert.That(targetDeliverySteps, Is.EqualTo(
+                new[] { 2, 7, 8, 8, 8 }),
+                "Last tap must deliver both blue targets and yellow together.");
+            Assert.That(finalBluePairDelivered, Is.True);
+            Assert.That(finalYellowDelivered, Is.True);
             Assert.That(Post40QualityAudit.AnalyzeRhythm(
                 l, l.KnownSolution).finalThirdMultiPieceTaps,
                 Is.GreaterThanOrEqualTo(1));
+            Assert.That(Chapter5Drafts.AlternateWinningRoute(100)[0],
+                Is.EqualTo(new GridPosition(6, 1)),
+                "The longer route manually advances the remote switch helper.");
         }
+
     }
 }
