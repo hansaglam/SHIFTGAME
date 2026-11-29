@@ -8,7 +8,7 @@ namespace Shift.Game.Editor
             switch (number)
             {
                 case 51: return new[] { new GridPosition(2, 3), new GridPosition(5, 2), new GridPosition(2, 2), new GridPosition(3, 3), new GridPosition(3, 2), new GridPosition(2, 1), new GridPosition(4, 1), new GridPosition(1, 1) };
-                case 52: return new[] { new GridPosition(1, 1), new GridPosition(0, 2), new GridPosition(1, 3), new GridPosition(2, 3), new GridPosition(2, 4), new GridPosition(4, 2), new GridPosition(3, 4), new GridPosition(3, 3) };
+                case 52: return new[] { new GridPosition(4, 0), new GridPosition(1, 2), new GridPosition(0, 2), new GridPosition(4, 1), new GridPosition(4, 2), new GridPosition(4, 3), new GridPosition(2, 2), new GridPosition(3, 2), new GridPosition(4, 2) };
                 case 53: return new[] { new GridPosition(1, 1), new GridPosition(2, 4), new GridPosition(4, 2), new GridPosition(3, 4), new GridPosition(0, 4), new GridPosition(1, 3), new GridPosition(3, 3), new GridPosition(4, 3) };
                 case 54: return new[] { new GridPosition(2, 0), new GridPosition(2, 1), new GridPosition(2, 2), new GridPosition(1, 2), new GridPosition(2, 2), new GridPosition(3, 2), new GridPosition(1, 1), new GridPosition(4, 1) };
                 case 55: return new[] { new GridPosition(1, 2), new GridPosition(2, 2), new GridPosition(2, 4), new GridPosition(3, 3), new GridPosition(2, 1), new GridPosition(2, 2), new GridPosition(4, 3), new GridPosition(3, 3), new GridPosition(4, 1) };
