@@ -28,6 +28,15 @@ namespace Shift.Game.Tests
             var report = Post40NoveltyAudit.BuildReport();
             Assert.That(report.levelsExamined, Is.EqualTo(60));
             Assert.That(report.comparisons, Is.EqualTo(1770));
+            Assert.That(report.levelRhythms.Count, Is.EqualTo(60),
+                "Each draft level needs a reaction-rhythm report.");
+            foreach (var row in report.levelRhythms)
+            {
+                Assert.That(row.optimalTaps, Is.GreaterThan(0));
+                Assert.That(row.longestSoloRun, Is.InRange(0, row.optimalTaps));
+                Assert.That(row.multiPieceTapsInFinalThird,
+                    Is.InRange(0, row.optimalTaps));
+            }
             Assert.That(report.loadOrReplayErrors, Is.Empty,
                 "Fix a missing asset or a BoardManager replay before reviewing similarities.");
             Assert.That(report.status, Does.Contain("NOT UNITY OR PLAYER CERTIFICATION"));
