@@ -102,8 +102,39 @@ These pairs are **review candidates**, not automatic deletion commands. Relative
 5. Generate/open the already-isolated 100-level Chapter Journey preview (never overwrite the production scene) and visually inspect the Level 90 milestone in TR/EN.
 6. **Do not merge to main** until cross-chapter design risks are resolved, all required tests pass, and the owner approves the gameplay and feel.
 
+## Implemented candidate redesigns — supersedes the initial open-risk list
+
+**2026-11-29 status:** Five previously high-risk draft levels have now received **actual, source-controlled new layouts**. Their Unity asset paths and .meta GUIDs remain stable. Each optimum and longer route was replayed and independently breadth-first searched in a separate reproduction of the repository BoardManager rules. **This is model validation, NOT an authoritative Unity Editor certificate or blind-playtest finding.** The initial risk queue and briefs above are the investigation history, not the current asset state.
+
+| Level | New shortest / alternate | Required new decision and result |
+|---|---:|---|
+| **52** | **8 / 9** | Two gated thresholds; a blue-then-red setup makes the second gate open before blue passes, and only closes the gate after the route is clear. Former 47 layout no longer reused. |
+| **56** | **7 / 8** | Red initiates a yellow handoff/turn; a yellow target is delivered on the opening chain, the switch opens the gate, and two separate exit lanes then clear. Former 48 board no longer reused. |
+| **57** | **7 / 8** | The short-looking red opening gets stuck; open the gate first, then use the prepared push to move a shared red convoy. Former Level45 route/layout is abandoned. |
+| **95** | **7 / 8** | Two ordered gate dependencies and two effective remote steps, with a blue/yellow final handoff. Replaces the 15-of-16 board copy of 91. |
+| **100** | **8 / 9** | A distinct two-signal, two-gate layout; a non-target helper opens the first route, a separate pushing decision opens the second gate, and the final tap delivers **three targets at once**. No longer copies the Level80 finale layout. |
+
+The previously shipped Level90 authoring text was also made factually consistent with its **one actual Switch/Gate pair**. This is title/hint/world-milestone copy only; the Level90 puzzle route/asset GUID were not touched.
+
+### Explicit remaining design risks (not claimed fixed)
+
+- **87/99** and **81/89** still share substantial older board/solution structures; need a new, independently proved insight rather than coordinate shuffles.
+- **44/54** share opening-move motifs; editorial comparison is still open.
+- **67/71/74/75** should be scrutinized for low-reaction pacing, not mechanically changed merely to inflate event counts.
+- Level100 and Level95's new chain effects are **not yet approved as visually readable or fun**. Do not mistake model-based multi-piece counts for enjoyment.
+- All Level41–100 edits require complete Unity engine solver passes, EditMode tests, localized chapter preview, touch-target & Reduced Motion review, and end-of-content blind user trials. Perfect Shift rewards are still disabled.
+- Existing Validation Chapter5 design report contains historical measurements of old 95 and 100 boards. The present section and new source manifest supersede those statistics.
+
+### Files synchronously updated with every redesign
+
+- LevelData YAML (.meta preserved), authoritative `knownSolution` and `moveLimit`.
+- `Chapter3AlternateSolutions.cs` for 52/56/57 and `Chapter5Drafts.cs` LongerWins for 95/100.
+- `ChapterDraftLocalization.cs` and LevelData hints for TR/EN; `Validation/chapter5_level81_100_authoring_manifest_v01.txt` for 95/100.
+- Focused new `Post40NoveltyAuditTests` (52,56,57) and updated `Chapter5DraftTests` (95,100).
+- Never modify old level .meta files, campaign progression, save fields or existing live Perfect registry.
+
 ## Explicit limitations of this sprint
 
 - The new analyzer and tests are committed to GitHub, **but not yet run inside Unity**.
 - The structural similarity findings were checked against level asset data; neither the new export JSON nor a human boredom score has been generated in Unity.
-- The detailed redesign briefs are **not redesigned LevelData assets**. No claim of fixing 52/56/57/95/100 is made until layouts, solver evidence and gameplay review exist.
+- Levels 52/56/57/95/100 **have been replaced by isolated candidate LevelData layouts** and their model-based optimal routes; they are still **NOT Unity-certified or player-approved**. Other flagged levels are unchanged.
