@@ -25,10 +25,21 @@ namespace Shift.Game.Editor
         }
 
         [Serializable]
+        public sealed class LevelRhythm
+        {
+            public int level, optimalTaps, moveLimit, longestSoloRun;
+            public int multiPieceTapsInFinalThird, distinctPulseSteps;
+            public int lastTapActions, lastTapDeliveries;
+            public bool repetitiveSoloRun, quietFinaleTail, longQuietEnding;
+        }
+
+        [Serializable]
         public sealed class Report
         {
             public string status = "DRAFT DESIGN SCREENING - NOT UNITY OR PLAYER CERTIFICATION";
             public int levelsExamined, comparisons, highPriorityPairs, reviewPairs;
+            public int repetitiveSoloLevels, quietFinaleTailLevels;
+            public List<LevelRhythm> levelRhythms = new List<LevelRhythm>();
             public bool clearForDesignReview;
             public List<string> loadOrReplayErrors = new List<string>();
             public List<PairFinding> findings = new List<PairFinding>();
@@ -161,6 +172,35 @@ namespace Shift.Game.Editor
                 boards[number] = level;
                 try
                 {
+                    var rhythm = Post40QualityAudit.AnalyzeRhythm(
+                        level, level.KnownSolution);
+                    var row = new LevelRhythm
+                    {
+                        level = number,
+                        optimalTaps = level.KnownSolutionLength,
+                        moveLimit = level.MoveLimit,
+                        longestSoloRun = rhythm.longestSinglePieceRun,
+                        multiPieceTapsInFinalThird = rhythm.finalThirdMultiPieceTaps,
+                        distinctPulseSteps = rhythm.separatePulseSteps,
+                        lastTapActions = rhythm.finalTapEvents,
+                        lastTapDeliveries = rhythm.finalTapDeliveries,
+                        repetitiveSoloRun = rhythm.longestSinglePieceRun >= 4,
+                        quietFinaleTail = (number == 60 || number == 80 ||
+                            number == 100) && rhythm.finalThirdMultiPieceTaps == 0,
+                        longQuietEnding = level.KnownSolutionLength >= 9 &&
+                            rhythm.finalThirdMultiPieceTaps == 0
+                    };
+                    report.levelRhythms.Add(row);
+                    if (row.repetitiveSoloRun) report.repetitiveSoloLevels++;
+                    if (row.quietFinaleTail) report.quietFinaleTailLevels++;
+                }
+                catch (Exception ex)
+                {
+                    report.loadOrReplayErrors.Add("Level " + number +
+                        " rhythm replay failed: " + ex.Message);
+                }
+                try
+                {
                     motifs[number] = Chapter5Drafts.DecisionMotif(level);
                 }
                 catch (Exception ex)
@@ -215,7 +255,9 @@ namespace Shift.Game.Editor
             Debug.Log("SHIFT post40 novelty: " + report.levelsExamined +
                 " levels, " + report.comparisons + " pairs, " +
                 report.highPriorityPairs + " HIGH, " + report.reviewPairs +
-                " REVIEW; " + report.loadOrReplayErrors.Count +
+                " REVIEW, " + report.repetitiveSoloLevels +
+                " long solo runs, " + report.quietFinaleTailLevels +
+                " quiet finale tails; " + report.loadOrReplayErrors.Count +
                 " replay errors. Not a Unity proof or human fun score. " + path);
         }
 
