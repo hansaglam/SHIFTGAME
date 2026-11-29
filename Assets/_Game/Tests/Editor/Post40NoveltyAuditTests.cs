@@ -129,6 +129,82 @@ namespace Shift.Game.Tests
         }
 
         [Test]
+        public void Level56MustHaveColorHandoffAndAvoidTheLevel48Copy()
+        {
+            var level = Chapter3DraftAudit.Get(56);
+            Assert.That(level, Is.Not.Null);
+            Assert.That(level.KnownSolutionLength, Is.EqualTo(7));
+            Assert.That(level.MoveLimit, Is.EqualTo(9));
+            Assert.That(Chapter3AlternateSolutions.Get(56).Length,
+                Is.EqualTo(8));
+            Assert.That(level.ValidatePlayable(out string error), Is.True, error);
+            Assert.That(LevelValidation.VerifySolution(level,
+                out error, out _), Is.True, error);
+            var proof = CampaignCertification.Prove(level, 56);
+            Assert.That(proof.complete, Is.True, proof.error);
+            Assert.That(proof.minimum, Is.EqualTo(7));
+            Assert.That(Post40NoveltyAudit.Compare(48, 56,
+                Chapter3DraftAudit.Get(48), level), Is.Null,
+                "A red-to-yellow handoff must differ from the old copied board.");
+
+            var board = new BoardManager();
+            board.Load(level);
+            int step = 0, redDeliveries = 0, yellowDeliveries = 0;
+            int multi = 0;
+            bool firstTapHandoff = false;
+            bool firstTapOpenedGate = false;
+            foreach (var tap in level.KnownSolution)
+            {
+                step++;
+                Assert.That(board.RequestMove(tap), Is.True);
+                Assert.That(board.LastReactionWasCancelled, Is.False);
+                var moved = new System.Collections.Generic.HashSet<int>();
+                var movedColors = new System.Collections.Generic.HashSet<PieceColor>();
+                foreach (var action in board.Actions)
+                {
+                    if (action.Type == BoardActionType.Move)
+                    {
+                        moved.Add(action.PieceId);
+                        movedColors.Add(board.Pieces[action.PieceId].Color);
+                    }
+                    if (action.Type == BoardActionType.Deliver)
+                    {
+                        if (board.Pieces[action.PieceId].Color == PieceColor.Red)
+                            redDeliveries++;
+                        if (board.Pieces[action.PieceId].Color == PieceColor.Yellow)
+                            yellowDeliveries++;
+                    }
+                    if (step == 1 && action.Type == BoardActionType.GateOpened)
+                        firstTapOpenedGate = true;
+                }
+                if (step == 1)
+                    firstTapHandoff = movedColors.Contains(PieceColor.Red) &&
+                        movedColors.Contains(PieceColor.Yellow) &&
+                        yellowDeliveries == 1;
+                if (moved.Count >= 2) multi++;
+                board.CompleteResolution();
+            }
+            Assert.That(board.State, Is.EqualTo(GameState.Won));
+            Assert.That(firstTapHandoff, Is.True,
+                "Red's push must redirect yellow and deliver a yellow target.");
+            Assert.That(firstTapOpenedGate, Is.True);
+            Assert.That(redDeliveries, Is.EqualTo(2));
+            Assert.That(yellowDeliveries, Is.EqualTo(2));
+            Assert.That(multi, Is.GreaterThanOrEqualTo(3));
+
+            var slower = new BoardManager();
+            slower.Load(level);
+            foreach (var tap in Chapter3AlternateSolutions.Get(56))
+            {
+                Assert.That(slower.RequestMove(tap), Is.True);
+                Assert.That(slower.LastReactionWasCancelled, Is.False);
+                Assert.That(slower.Actions.Count, Is.GreaterThan(0));
+                slower.CompleteResolution();
+            }
+            Assert.That(slower.State, Is.EqualTo(GameState.Won));
+        }
+
+        [Test]
         public void LevelNinetyCopyAndWorldMilestoneMatchTheSingleGate()
         {
             var level = Chapter5Drafts.Get(90);
