@@ -347,3 +347,18 @@ The desired world experience: **Chapter 3 repairs fractured lines around the alp
 2. Preview the new Chapter Journey Editor screen and check whether the atmospheric states reinforce the puzzle but stay subtle. Once accepted, integrate through the existing chapter-selection/runtime progress source rather than inventing a second save system.
 3. Continue reviewing the residual single-piece stretches in 75 and a few nearby levels; use editor rhythm flags as screening data, not an automatic verdict on entertainment.
 4. Real-player tests remain **at the end of content design**, followed by final device QA and release certification. Keep PR draft and do not merge or enable Perfect Shift early.
+
+---
+
+## 29 November 2026 — Later isolated post40 gameplay redesigns (draft)
+
+**Branch:** `feature/post40-gameplay-quality-sprint01` (stacked on Chapter 5 draft). This is a later candidate change to three Chapter 3 puzzle layouts. The earlier results above remain historical context, not the latest Level52/56/57 state.
+
+- **52 — Double Threshold:** Replaced the previously near-copied 47 board with a red/blue two-gate order-of-operations design. New saved shortest route 8 taps, longer winning route 9, budget 10. A blue exit is completed before the gate closes; red pieces are delivered through a separate chain.
+- **56 — Hidden Hand Off:** Replaced the previously near-copied 48 board with a red-to-yellow opening push and turn, Switch/Gate setup and two shared exit lanes. New saved shortest 7 taps, longer 8, budget 9; four distinct target Normal pieces.
+- **57 — False Shortcut:** Replaced the 45-like opening/solution with a unique gate-first red convoy. The most obvious direct opening is a trap; preparing a gate first permits a four-piece reaction. New saved shortest 7 taps, longer 8, budget 9.
+- All three revised `LevelData` assets retain their original file paths/GUIDs, update the `Chapter3AlternateSolutions` editor-only routes and keep TR/EN hints aligned.
+- Independent BoardManager-style replay/BFS observed minima of 8, 7 and 7 respectively; added `Post40NoveltyAuditTests` targeted new candidate assertions. **No Unity compilation, official solver proof, device presentation or player testing was performed.**
+
+Do not cite the historical copy-overlap figures for 47/52, 48/56 and 45/57 as if they describe the current candidate layouts. Run `SHIFT → Quality → Export Post40 Novelty Audit 41-100` and the authoritative Chapter 3 Unity suite before advancing.
+
