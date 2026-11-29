@@ -134,7 +134,7 @@ namespace Shift.Game
             "The first signal opens one gate; the other key is on the side route.",
             "Open the gate before the second echo can move yellow forward.",
             "Prepare the next chain before the first one ends.",
-            "The second gate's key waits beyond the first.",
+            "Opening one route prepares another. Think ahead to the final reaction.",
             "The obvious shortcut may not be the right route.",
             "Set up the last move with your first decision.",
             "Link two distant consequences with one tap.",
